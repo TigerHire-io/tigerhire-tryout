@@ -29,3 +29,23 @@ body {
 .animate-in.fade-in {
   animation: fade-in 0.5s ease-out forwards;
 }
+
+@keyframes shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.shimmer {
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+.shimmer-bar {
+  animation: shimmer 1.8s ease-in-out infinite;
+}

@@ -84,12 +84,15 @@ export function ScoreResults({ jobId, slotsUsed, onSlotsChange, onReset }: Score
                   green_flags: raw.green_flags,
                   red_flags: raw.red_flags,
                   verdict: raw.verdict,
-                  status: "scored" as const,
+                  explanation: raw.explanation ?? null,
+                  status: raw.explanation ? ("explained" as const) : ("scored" as const),
                 }
               : r,
           ),
         );
-        void loadExplanation(raw.candidateId, file.name);
+        if (raw.explanationPending !== false && !raw.explanation) {
+          void loadExplanation(raw.candidateId, file.name);
+        }
       } catch (err) {
         setResults((prev) =>
           prev.map((r) =>

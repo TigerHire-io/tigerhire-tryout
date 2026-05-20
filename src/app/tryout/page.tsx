@@ -128,17 +128,30 @@ export default function TryoutPage() {
       </header>
 
       {error && (
-        <div className="mb-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-3 rounded-xl border border-red-200/80 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          <span className="mt-0.5 shrink-0 text-red-500" aria-hidden>
+            ⚠
+          </span>
+          <span>{error}</span>
         </div>
       )}
 
       <main className="flex-1 pb-12">
         {step === 1 && <JDInput loading={loading} onGenerate={handleGenerate} />}
 
-        {step === 2 && icp && (
+        {step === 2 && icp && jdBase && (
           <div className="space-y-6">
-            <RubricEditor weights={weights} descriptions={descriptions} onChange={setWeights} />
+            <RubricEditor
+              weights={weights}
+              descriptions={descriptions}
+              context={jdBase.context}
+              roleTitle={jdBase.role_title}
+              source={jdBase.source}
+              onChange={setWeights}
+            />
             <ICPEditor icp={icp} onChange={setIcp} />
 
             <details

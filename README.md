@@ -1,8 +1,22 @@
 # TigerHire Tryout (Frontend)
 
-Frontend-only demo for **demo.tigerhire.io**. No API routes in this repo — all data flows through production **tigerhire.io** `/api/tryout/*` endpoints.
+Frontend-only demo for **https://tryout.tigerhire.io**. No API routes in this repo — all data flows through production **tigerhire.io** `/api/tryout/*` endpoints.
 
 Full product brief: see [TigerHire docs/TRYOUT_APP_BRIEF.md](../TigerHire/docs/TRYOUT_APP_BRIEF.md) in the main monorepo (or copy in this repo’s `docs/` when linked).
+
+## Live URL
+
+**https://tryout.tigerhire.io**
+
+## Demo accounts
+
+Click **Use next demo account** on the login page (round-robin across 10 shared accounts), or sign in manually:
+
+| Email | Password |
+|-------|----------|
+| demo01@tryout.tigerhire.io … demo10@tryout.tigerhire.io | `TryoutDemo2026!` |
+
+See [TigerHire docs/TRYOUT_DEMO_ACCOUNTS.md](../TigerHire/docs/TRYOUT_DEMO_ACCOUNTS.md) for the full list and re-seed instructions.
 
 ## Setup
 
@@ -36,7 +50,7 @@ npm run dev -- -p 3001
 
 ## Deploy
 
-Deploy to Vercel with domain **demo.tigerhire.io**. Ensure main app has `TRYOUT_ORG_ID` and CORS allows this origin.
+Production domain: **https://tryout.tigerhire.io** (Vercel project `tigerhire-tryout`). Ensure main app has `TRYOUT_ORG_ID` and CORS allows this origin.
 
 ## Backend dependency
 

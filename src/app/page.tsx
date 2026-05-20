@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
+import { getNextDemoAccount, peekNextDemoAccount, TRYOUT_DEMO_ACCOUNTS } from "@/lib/demo-accounts";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginPage() {
@@ -10,24 +11,41 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [nextDemoLabel, setNextDemoLabel] = useState(TRYOUT_DEMO_ACCOUNTS[0].label);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) router.replace("/tryout");
     });
+    setNextDemoLabel(peekNextDemoAccount().label);
   }, [router]);
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function signInWithCredentials(nextEmail: string, nextPassword: string) {
     setLoading(true);
     setError(null);
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: nextEmail,
+      password: nextPassword,
+    });
     setLoading(false);
     if (signInError) {
       setError(signInError.message);
       return;
     }
     router.push("/tryout");
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    await signInWithCredentials(email, password);
+  }
+
+  function handleDemoLogin() {
+    const account = getNextDemoAccount();
+    setEmail(account.email);
+    setPassword(account.password);
+    setNextDemoLabel(peekNextDemoAccount().label);
+    void signInWithCredentials(account.email, account.password);
   }
 
   return (
@@ -45,7 +63,9 @@ export default function LoginPage() {
           className="rounded-2xl border border-zinc-100 bg-white p-6 shadow-lg shadow-zinc-100/80"
         >
           <h1 className="text-lg font-semibold text-zinc-900">Sign in</h1>
-          <p className="mt-1 text-xs text-zinc-500">Credentials are provided by your TigerHire contact.</p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Use a shared demo account below, or enter credentials manually.
+          </p>
 
           <label className="mt-5 block text-sm font-medium text-zinc-700">
             Email
@@ -80,6 +100,21 @@ export default function LoginPage() {
           >
             {loading ? "Signing in…" : "Continue to tryout"}
           </button>
+
+          <div className="mt-4 border-t border-zinc-100 pt-4">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={handleDemoLogin}
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-3 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 disabled:opacity-50"
+            >
+              {loading ? "Signing in…" : `Use next demo account (${nextDemoLabel})`}
+            </button>
+            <p className="mt-2 text-center text-[11px] leading-relaxed text-zinc-500">
+              {TRYOUT_DEMO_ACCOUNTS.length} shared accounts rotate automatically so each visitor gets
+              their own 5-CV scoring slot.
+            </p>
+          </div>
         </form>
       </div>
     </main>

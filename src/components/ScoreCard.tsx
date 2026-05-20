@@ -32,6 +32,49 @@ function AnimatedScore({ value }: { value: number }) {
   return <span className="text-5xl font-bold tabular-nums text-zinc-900">{display}</span>;
 }
 
+function StrengthsGaps({
+  strengths,
+  gaps,
+  compact = false,
+}: {
+  strengths: string[];
+  gaps: string[];
+  compact?: boolean;
+}) {
+  if (strengths.length === 0 && gaps.length === 0) return null;
+
+  return (
+    <div className={`space-y-3 ${compact ? "mt-3" : "mt-4 border-t border-zinc-100 pt-3"}`}>
+      {strengths.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Strengths</p>
+          <ul className="mt-1.5 space-y-1">
+            {strengths.map((s) => (
+              <li key={s} className="flex gap-2 text-sm text-zinc-700">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                <span>{s}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {gaps.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">Gaps</p>
+          <ul className="mt-1.5 space-y-1">
+            {gaps.map((g) => (
+              <li key={g} className="flex gap-2 text-sm text-zinc-700">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                <span>{g}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ScoreCard({ result }: { result: ScoreResult }) {
   const [expanded, setExpanded] = useState(false);
   const bandClass = BAND_STYLES[result.band] ?? "bg-zinc-100 text-zinc-800 border-zinc-200";
@@ -56,6 +99,17 @@ export function ScoreCard({ result }: { result: ScoreResult }) {
   }
 
   const dims = Object.entries(result.dimensions ?? {});
+  const strengths =
+    result.explanation?.key_strengths?.length
+      ? result.explanation.key_strengths
+      : result.green_flags.slice(0, 5);
+  const gaps =
+    result.explanation?.key_gaps?.length ? result.explanation.key_gaps : result.red_flags.slice(0, 5);
+  const insight =
+    result.explanation?.one_line_summary?.trim() ||
+    result.explanation?.v2_explanation?.split(/\n+/).find((line) => line.trim()) ||
+    "";
+  const hasDetails = Boolean(result.explanation?.v2_explanation?.trim());
 
   return (
     <article className="rounded-xl border border-zinc-100 bg-white p-5 shadow-sm transition hover:shadow-md">
@@ -91,51 +145,29 @@ export function ScoreCard({ result }: { result: ScoreResult }) {
         ))}
       </div>
 
-      {result.explanation?.one_line_summary ? (
+      {insight ? (
         <p className="mt-4 animate-in fade-in text-sm leading-relaxed text-zinc-700 duration-500">
-          {result.explanation.one_line_summary}
+          {insight}
         </p>
       ) : result.status === "scored" ? (
         <p className="mt-4 text-xs text-zinc-400 animate-pulse">Loading insight…</p>
       ) : null}
 
-      {result.explanation && (
+      <StrengthsGaps strengths={strengths} gaps={gaps} compact />
+
+      {hasDetails && (
         <>
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
             className="mt-3 text-xs font-medium text-amber-600"
           >
-            {expanded ? "Hide details" : "Show strengths & gaps"}
+            {expanded ? "Hide full analysis" : "Show full analysis"}
           </button>
-          {expanded && (
-            <div className="mt-3 animate-in fade-in space-y-2 border-t border-zinc-100 pt-3 text-sm duration-300">
-              {result.explanation.key_strengths.length > 0 && (
-                <div>
-                  <p className="font-medium text-emerald-700">Strengths</p>
-                  <ul className="mt-1 list-inside list-disc text-zinc-600">
-                    {result.explanation.key_strengths.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {result.explanation.key_gaps.length > 0 && (
-                <div>
-                  <p className="font-medium text-amber-700">Gaps</p>
-                  <ul className="mt-1 list-inside list-disc text-zinc-600">
-                    {result.explanation.key_gaps.map((g) => (
-                      <li key={g}>{g}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {result.explanation.v2_explanation && (
-                <p className="whitespace-pre-wrap text-xs leading-relaxed text-zinc-500">
-                  {result.explanation.v2_explanation}
-                </p>
-              )}
-            </div>
+          {expanded && result.explanation?.v2_explanation && (
+            <p className="mt-3 animate-in fade-in whitespace-pre-wrap border-t border-zinc-100 pt-3 text-xs leading-relaxed text-zinc-500 duration-300">
+              {result.explanation.v2_explanation}
+            </p>
           )}
         </>
       )}

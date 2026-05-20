@@ -3,6 +3,18 @@ import type { ExplanationPayload, IdealCandidateProfile, JdBasePayload } from ".
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "https://tigerhire.io").replace(/\/$/, "");
 
+function parseApiError(data: unknown, status: number): string {
+  if (data && typeof data === "object" && "error" in data) {
+    const err = (data as { error?: unknown }).error;
+    if (typeof err === "string" && err.trim()) return err;
+    if (err && typeof err === "object" && "message" in err) {
+      const message = (err as { message?: unknown }).message;
+      if (typeof message === "string" && message.trim()) return message;
+    }
+  }
+  return `Request failed (${status})`;
+}
+
 async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = await getAccessToken();
   if (!token) throw new Error("Not signed in");
@@ -16,8 +28,7 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const msg = typeof data.error === "string" ? data.error : `Request failed (${res.status})`;
-    throw new Error(msg);
+    throw new Error(parseApiError(data, res.status));
   }
   return data as T;
 }
@@ -27,6 +38,15 @@ export async function generateJdBase(jdText: string, title?: string): Promise<Jd
     method: "POST",
     body: JSON.stringify({ jd_text: jdText, title }),
   });
+}
+
+export async function extractJdFromFile(file: File): Promise<{ jd_text: string; file_name: string }> {
+  const form = new FormData();
+  form.append("file", file);
+  return apiFetch<{ jd_text: string; file_name: string; character_count: number }>(
+    "/api/tryout/jd-base/extract",
+    { method: "POST", body: form },
+  );
 }
 
 export async function updateJdBase(payload: {
@@ -66,6 +86,8 @@ export interface RawScoreResponse {
   green_flags: string[];
   red_flags: string[];
   verdict?: { label: string };
+  explanation?: ExplanationPayload | null;
+  explanationPending?: boolean;
   slotsUsed?: number;
   slotsRemaining?: number;
 }
