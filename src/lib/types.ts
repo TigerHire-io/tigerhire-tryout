@@ -52,7 +52,7 @@ export interface ExplanationPayload {
   key_strengths: string[];
   key_gaps: string[];
   verdict: string | null;
-  v2_explanation: string;
+  v2_explanation?: string;
 }
 
 export type TryoutStep = 1 | 2 | 3 | 4;
