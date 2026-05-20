@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TigerHire Tryout (Frontend)
 
-## Getting Started
+Frontend-only demo for **demo.tigerhire.io**. No API routes in this repo — all data flows through production **tigerhire.io** `/api/tryout/*` endpoints.
 
-First, run the development server:
+Full product brief: see [TigerHire docs/TRYOUT_APP_BRIEF.md](../TigerHire/docs/TRYOUT_APP_BRIEF.md) in the main monorepo (or copy in this repo’s `docs/` when linked).
+
+## Setup
 
 ```bash
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Dev server runs on [http://localhost:3000](http://localhost:3000) by default. Use port 3001 if you want to match backend CORS defaults:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run dev -- -p 3001
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment
 
-## Learn More
+| Variable | Description |
+|----------|-------------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Same Supabase project as production |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Same anon key as production |
+| `NEXT_PUBLIC_API_BASE` | `https://tigerhire.io` (or preview URL) |
+| `NEXT_PUBLIC_TRYOUT_ORG_ID` | UUID of tryout org (client-side guard optional) |
 
-To learn more about Next.js, take a look at the following resources:
+## Flow
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Login** — Supabase email/password (accounts created by operator)
+2. **Paste JD** → generate scoring blueprint
+3. **Edit** rubric weights + ideal candidate profile → approve
+4. **Upload** up to 5 PDFs — parallel scoring, progressive score cards, background explanations
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy
 
-## Deploy on Vercel
+Deploy to Vercel with domain **demo.tigerhire.io**. Ensure main app has `TRYOUT_ORG_ID` and CORS allows this origin.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Backend dependency
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Requires main TigerHire app routes:
+
+- `POST /api/tryout/jd-base/generate`
+- `PUT /api/tryout/jd-base`
+- `POST /api/tryout/jd-base/approve`
+- `POST /api/tryout/score`
+- `POST /api/tryout/explanation`
+
+See `TigerHire/docs/TRYOUT.md`.
